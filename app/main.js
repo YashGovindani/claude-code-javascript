@@ -29,8 +29,8 @@ function choiceParser(choice) {
   if(!choice || !choice.message || !choice.message) return;
   if(choice.message.tool_calls && choice.message.tool_calls.length > 0)
     choice.message.tool_calls.map(parseToolCall);
-  else
-    console.log(choice.message.content)
+  else if(choice.message.content)
+    console.log(choice.message.content);
 }
 
 async function main() {
