@@ -1,4 +1,34 @@
 import OpenAI from "openai";
+import fs from "fs";
+
+const Read = (args) => {
+  if(!args || !args.file_path) return;
+  const file_path = args.file_path;
+  const data = fs.readFileSync(file_path, "utf-8");
+  console.log(data);
+}
+
+const toolCall = {
+  "Read": Read
+}
+
+function makeToolCall(name, argString) {
+  const func = toolCall[name];
+  const args = JSON.parse(argString);
+  return func(args);
+}
+
+function parseToolCall(tool_call) {
+  if(!tool_call || !tool_call.function || !tool_call.function.name || !tool_call.function.arguments) return;
+  const name = tool_call.function.name;
+  const argString = tool_call.function.arguments;
+  return makeToolCall(name, argString);
+}
+
+function choiceParser(choice) {
+  if(!choice || !choice.tool_calls) return;
+  choice.tool_calls.map(parseToolCall);
+}
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -45,12 +75,7 @@ async function main() {
   if (!response.choices || response.choices.length === 0) {
     throw new Error("no choices in response");
   }
-
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
-
-  // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  response.choices.map(choiceParser);
 }
 
 main();
