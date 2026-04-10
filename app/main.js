@@ -27,7 +27,7 @@ function parseToolCall(tool_call) {
   const toolResponse = makeToolCall(name, argString);
   messages.push({
     "role": "tool",
-    "tool_call_id": toolCall.id,
+    "tool_call_id": tool_call.id,
     "content": toolResponse
   })
 }
