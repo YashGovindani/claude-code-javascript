@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import fs from "fs";
+import { execSync } from "child_process";
 
 const messages = []
 
@@ -16,9 +17,20 @@ const Write = (args) => {
   return `Successfully wrote to ${args.file_path}`;
 }
 
+const Bash = (args) => {
+  if(!args || !args.command) return;
+  try {
+    const output = execSync(args.command, { encoding: "utf-8", stderr: "pipe" });
+    return output;
+  } catch (e) {
+    return `Error: ${e.stderr || e.message}`;
+  }
+}
+
 const toolCall = {
   "Read": Read,
-  "Write": Write
+  "Write": Write,
+  "Bash": Bash
 }
 
 function makeToolCall(name, argString) {
@@ -85,6 +97,23 @@ const toolsDescription = [
           "content": {
             "type": "string",
             "description": "The content to write to the file"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Bash",
+      "description": "Execute a shell command",
+      "parameters": {
+        "type": "object",
+        "required": ["command"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The command to execute"
           }
         }
       }
