@@ -10,8 +10,15 @@ const Read = (args) => {
   return data;
 }
 
+const Write = (args) => {
+  if(!args || !args.file_path || !args.content) return;
+  fs.writeFileSync(args.file_path, args.content, "utf-8");
+  return `Successfully wrote to ${args.file_path}`;
+}
+
 const toolCall = {
-  "Read": Read
+  "Read": Read,
+  "Write": Write
 }
 
 function makeToolCall(name, argString) {
@@ -59,6 +66,27 @@ const toolsDescription = [
           }
         },
         "required": ["file_path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Write",
+      "description": "Write content to a file",
+      "parameters": {
+        "type": "object",
+        "required": ["file_path", "content"],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The path of the file to write to"
+          },
+          "content": {
+            "type": "string",
+            "description": "The content to write to the file"
+          }
+        }
       }
     }
   }
