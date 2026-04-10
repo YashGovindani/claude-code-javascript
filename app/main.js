@@ -34,10 +34,14 @@ function parseToolCall(tool_call) {
 
 function choiceParser(choice) {
   if(!choice || !choice.message || !choice.message) return;
-  if(choice.message.tool_calls && choice.message.tool_calls.length > 0)
+  messages.push(choice.message);
+  if(choice.message.tool_calls && choice.message.tool_calls.length > 0) {
     choice.message.tool_calls.map(parseToolCall);
-  else if(choice.message.content)
+    return false;
+  } else if(choice.message.content) {
     console.log(choice.message.content);
+    return true;
+  }
 }
 
 const toolsDescription = [
@@ -60,7 +64,7 @@ const toolsDescription = [
   }
 ]
 
-async function makeApiCall(message) {
+async function makeApiCall(messages) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   const baseURL =
     process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
@@ -73,19 +77,18 @@ async function makeApiCall(message) {
   });
   return await client.chat.completions.create({
     model: "anthropic/claude-haiku-4.5",
-    messages: [message],
+    messages: messages,
     tools: toolsDescription
   });
 }
 
 async function loop() {
-  for(let i = 0; i < messages.length; i++) {
-    const message = messages[i];
-    const response = await makeApiCall(message);
+  while(true) {
+    const response = await makeApiCall(messages);
     if (!response.choices || response.choices.length === 0) {
       throw new Error("no choices in response");
     }
-    response.choices.map(choiceParser);
+    if(choiceParser(response.choices[0])) break;
   }
 }
 
@@ -96,7 +99,7 @@ async function main() {
     throw new Error("error: -p flag is required");
   }
   messages.push({ role: "user", content: prompt });
-  loop();
+  await loop();
 }
 
 main();
