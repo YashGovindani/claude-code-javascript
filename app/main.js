@@ -26,8 +26,8 @@ function parseToolCall(tool_call) {
 }
 
 function choiceParser(choice) {
-  if(!choice || !choice.tool_calls) return;
-  choice.tool_calls.map(parseToolCall);
+  if(!choice || !choice.message || !choice.message.tool_calls) return;
+  choice.message.tool_calls.map(parseToolCall);
 }
 
 async function main() {
