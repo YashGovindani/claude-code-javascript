@@ -26,8 +26,11 @@ function parseToolCall(tool_call) {
 }
 
 function choiceParser(choice) {
-  if(!choice || !choice.message || !choice.message.tool_calls) return;
-  choice.message.tool_calls.map(parseToolCall);
+  if(!choice || !choice.message || !choice.message) return;
+  if(choice.message.tool_calls && choice.message.tool_calls.length > 0)
+    choice.message.tool_calls.map(parseToolCall);
+  else
+    console.log(choice.message.content)
 }
 
 async function main() {
